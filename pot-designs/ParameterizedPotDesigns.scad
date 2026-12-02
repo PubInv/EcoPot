@@ -42,12 +42,8 @@ ltype = "none";
 // ltype ="conicalLidIvan";
 // ltype = "wavyLid";
 
-ftype = "thin";
-// ftype = "thick";
-
 htype = "none";
 // htype = "wavy";
-
 
 // TODO: we need a good module for the D-handles.
 // Right now that code is spread across a lot of places.
@@ -57,11 +53,18 @@ htype = "none";
 // ttype = "threestone";
 // ttype = "printableThreeStone";
 
+//ftype = "thin";
+ftype = "thick";
+
+//fin_profile = "rectangular"; //current module names: sharpFin, triangularFinMK, triangularFins
+fin_profile = "triangular"; //current module names: newFin, newFins
+// fin_profile = "elliptical"; //current module names: radialFin, radialFins
 
 fin_sharpness_thin = 1.0;
 fin_sharpness_thick = 8.0;
+//NOTE: 5.0 was the "thick" value used for the triangular fins OpenFOAM simulation.This current value was used for the rectangular fins OpenFOAM simulation.
 
-fin_sharpness = 1.0;
+fin_sharpness = (ftype == "thin"? fin_sharpness_thin : fin_sharpness_thick);
 
 HALF_FINS = "true"; // This controls intermediary fins between the main heat transfer fins
 // HALF_FINS = "false";
@@ -316,16 +319,20 @@ module newFin(l, w, h) {
 
 module newFins(r,num) {
     delta = 360 / num;
+    if(ftype == "thin"){ 
+    fin_sharpness = fin_sharpness_thin;
+    }else if(ftype == "thick"){fin_sharpness = fin_sharpness_thick;
+    }
     for ( i = [0:1:num-1]) {
         rotate([0,0,delta*i])
-        translate([-(fin_sharpness_thin*5)/2,0,0])
-       newFin(r,fin_sharpness_thin*5,r+wall_thickness/2);
+        translate([-(fin_sharpness)/2,0,0])
+       newFin(r,fin_sharpness,r+wall_thickness/2);
     }
     if (HALF_FINS) {
         for (i = [0:1:num-1]) {
             rotate ([0,0,delta*i+delta/2])
-            translate([-(fin_sharpness_thin*5)/2,0,0])
-            newFin (r,fin_sharpness_thin*5,(r+wall_thickness)/1.25);
+            translate([-(fin_sharpness)/2,0,0])
+            newFin (r,fin_sharpness,(r+wall_thickness)/1.25);
             }
     }
     
@@ -393,19 +400,34 @@ module roundBottomPot(A,V) {
 module roundBottomPotWithFins(A,V) {
     radius_mm = radius(A,V);
     roundBottomPot(A,V);
-
-    difference() {
-        union() {
-            //legFins(radius_mm,3);
-            //triangularFins(radius_mm,18);
-            //radialFins(radius_mm,12);
-            newFins(radius_mm,18);
-            newLegFins(radius_mm,3);
+    if(fin_profile == "rectangular"){
+        difference () {
+            union () {
+                legFins(radius_mm,3);
+                triangularFins(radius_mm,18);
+            }
+            roundBottomOutside(A,V);
         }
-        roundBottomOutside(A,V);
+    } else if (fin_profile == "triangular"){
+        difference () {
+            union () {
+                newFins(radius_mm,18);
+                newLegFins(radius_mm,3);
+            }
+            roundBottomOutside(A,V);
+        }
+    
+    } else if (fin_profile == "elliptical"){
+       difference () {
+            union () {
+                radialFins(radius_mm,18);
+            }
+            roundBottomOutside(A,V);
+        } 
+    
     }
+    
 }
-
 
 module roundBottomPotWithHandles(A,V){
     radius_mm = radius(A,V);
