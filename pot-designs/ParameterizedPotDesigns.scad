@@ -12,7 +12,7 @@ excess_lip_scale_factor = 1.3;
 
 // PI = 3.141592;
 
-USE_VERTICAL_POT_KNIFE = false;
+USE_VERTICAL_POT_KNIFE = true;
 
 // change these together!
 POT_BOTTOM_SHAPE_FLAT = false;
@@ -33,13 +33,13 @@ POT_BOTTOM_SHAPE_FLAT = false;
 // ctype = "wavy_content";
 ctype = "none"; 
  
-ltype = "none";
+// ltype = "none";
 // ltype = "flat_lid"; // -- incorrect!
 // ltype = "solidconical"; // -- incorrect!
 // ltype = "hollowconical"; 
 // ltype = "hollowconicalwithconcavelid";
 // ltype="conicalLidErlenmeyer";
-// ltype ="conicalLidIvan";
+ ltype ="conicalLidIvan";
 // ltype = "wavyLid";
 
 htype = "none";
@@ -53,13 +53,15 @@ htype = "none";
 // ttype = "threestone";
 // ttype = "printableThreeStone";
 
-//ftype = "thin";
-ftype = "thick";
+ftype = "thin";
+// ftype = "thick";
 
 //fin_profile = "rectangular"; //current module names: sharpFin, triangularFinMK, triangularFins
 fin_profile = "triangular"; //current module names: newFin, newFins
 // fin_profile = "elliptical"; //current module names: radialFin, radialFins
 
+
+// This was previously 1.0
 fin_sharpness_thin = 1.0;
 fin_sharpness_thick = 8.0;
 //NOTE: 5.0 was the "thick" value used for the triangular fins OpenFOAM simulation.This current value was used for the rectangular fins OpenFOAM simulation.
@@ -818,7 +820,7 @@ function pType(ptype) =
 
 echo("Ivan");
 echo(pType(ptype));
-distance=10.0;  //change
+distance=0.0;  //change
 
 module conical_part (radius,height) {
 
@@ -1789,6 +1791,7 @@ module renderLid(ltype,r) {
         concaveconicalLid(r);
     }
     else if (ltype == "conicalLidIvan"){
+    
             rad=lid_radius();
             conicalLidIvan(rad,A,V_pot);
      }
@@ -1829,7 +1832,7 @@ module renderPotType(ptype) {
     } else if (ptype ==         "roundbottom_with_fins_and_handles"){
         r = radius(A,V_pot);
         renderLid(ltype,r);
-        translate ([0,0,radius(A,V_pot) + wall_thickness]) 
+//        translate ([0,0,radius(A,V_pot) + wall_thickness]) 
         roundBottomPotWithHandlesAndFins(A,V_pot);
     } else if (ptype == "studs") {
         r = radius(A,V_pot);
