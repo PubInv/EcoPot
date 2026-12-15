@@ -40,7 +40,11 @@ ctype = "none";
 // ltype = "hollowconicalwithconcavelid";
 // ltype="conicalLidErlenmeyer";
  ltype ="conicalLidIvan";
+
 // ltype = "wavyLid";
+
+rim_style = "cone";
+//rim_style = "bead";
 
 htype = "none";
 // htype = "wavy";
@@ -171,6 +175,10 @@ wall_thickness = (ptype == "wavy" ? radius_mm/20 : ((ptype == "erlenmeyer") ? 1.
 
 echo("wall_thickness");
 echo(wall_thickness);
+
+// lines 180 through 181 have been written and added by claude (changed 2026-12-14: rim_seat_thick removed)
+rim_cone_angle = 45;
+rim_cone_run = 2*wall_thickness;
 rim_radius = inner_base_radius*a;
 outer_base_radius = inner_base_radius + wall_thickness;
 
@@ -394,8 +402,13 @@ module roundBottomPot(A,V) {
                 r2= radius_mm);
             }
         }
+        // line 406 and lines 409 through 411 have been written and added by claude
+        if (rim_style == "bead")
         translate([0,0,side_h-rim_bead_radius])
         potInterface(radius_mm,radius_mm+wall_thickness,rim_bead_radius);
+        if (rim_style == "cone")
+        translate([0,0,side_h])
+        potConeSeat(radius_mm,radius_mm+wall_thickness);
     }
 }
 
@@ -462,8 +475,13 @@ module flatBottomPot (A,V) {
     echo(outer_rad);
     pot_height = cyl_height(A,V);
     union(){
+        // line 479 and lines 482 through 484 have been written and added by claude
+        if (rim_style == "bead")
         translate([0,0,pot_height/2 - rim_bead_radius])
         potInterface(radius_mm,radius_mm+wall_thickness,rim_bead_radius);
+        if (rim_style == "cone")
+        translate([0,0,pot_height/2])
+        potConeSeat(radius_mm,radius_mm+wall_thickness);
         difference () {
             cylinder (h=    pot_height, r=outer_rad, center = true);
             translate ([0,0,(wall_thickness+(extra_height/2))])
@@ -539,8 +557,13 @@ module flask_base() {
 module flask1() {
     flask_cone();
     flask_base();
+    // line 561 and lines 564 through 566 have been written and added by claude
+    if (rim_style == "bead")
     translate ([0,0,height_cone-(rim_bead_radius)])
 potInterface_erlenmeyer(rim_radius,outer_rim_radius, rim_bead_radius);
+    if (rim_style == "cone")
+    translate([0,0,height_cone])
+    potConeSeat(rim_radius,outer_rim_radius,(inner_base_radius-rim_radius)/height_cone);
 }
 
 module erlenmeyer() {
@@ -736,7 +759,6 @@ module lidInterface_erlenmeyer(ri,ro,rim_bead_radius = 20) {
     }  
 }
 
-
 // lines 763 through 795 have been written and added by claude (changed 2026-12-14: triangle rim and equal-thickness lid; changed 2026-12-15: lid touches only the cone per Rob, pot rim raised to meet lid flush)
 module potConeSeat(ri, ro, k = 0) {
     D = rim_cone_run * tan(rim_cone_angle);
@@ -917,7 +939,6 @@ function lid_radius_erlenmeyer()=
 
 module conicalLidIvan_erlenmeyer(inner_rad,A,V_pot){
       outer_rad = inner_rad + lid_thickness;
-
     // lines 943 through 946 have been written and added by claude
     if (rim_style == "cone")
     translate([0,0,lidPositionZ_erlenmeyer(A,V_pot)+distance])
@@ -1071,12 +1092,10 @@ module handle_erlenmeyer(radius){
 module studs(A,V){
     radius_mm = radius(A,V);
     radius_ball=radius_mm/15;
-
     // lines 1096 through 1098 have been written and added by claude
     if (rim_style == "cone")
     translate([0,0,side(A,V)])
     potConeSeat(radius_mm,radius_mm+wall_thickness);
-
  difference () {
     union() {
         roundBottomPotWithHandles(A,V_pot);
