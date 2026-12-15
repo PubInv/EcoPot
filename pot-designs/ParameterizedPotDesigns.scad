@@ -1862,10 +1862,10 @@ module renderLid(ltype,r) {
         rotate ([180,0,0])
         concaveconicalLid(r);
     }
-    else if (ltype == "conicalLidIvan"){
-    
-            rad=lid_radius();
-            conicalLidIvan(rad,A,V_pot);
+    else if (ltype == "conicalLidIvan"){ 
+        rad=lid_radius();
+        translate ([0,0,lid_distance_from_pot])
+        conicalLidIvan(rad,A,V_pot);
      }
     else if (ltype == "conicalLidErlenmeyer"){
             rad=lid_radius_erlenmeyer();
