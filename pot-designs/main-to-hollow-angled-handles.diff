@@ -1,27 +1,29 @@
 diff --git a/pot-designs/ParameterizedPotDesigns.scad b/pot-designs/ParameterizedPotDesigns.scad
-index 769b1cb..5687f7c 100644
+index 769b1cb..76c92dd 100644
 --- a/pot-designs/ParameterizedPotDesigns.scad
 +++ b/pot-designs/ParameterizedPotDesigns.scad
-@@ -235,6 +235,9 @@ pot_handle_thickness = POT_BOTTOM_SHAPE_FLAT ? radius_mm/8 : radius_mm/6;
+@@ -235,6 +235,10 @@ pot_handle_thickness = POT_BOTTOM_SHAPE_FLAT ? radius_mm/8 : radius_mm/6;
  
  pot_handle_wall_thickness = radius_mm/40;
  handle_position = -(radius_mm/6);
-+// lines 239 through 240 have been written and added by claude
++// lines 239 through 241 have been written and added by claude
 +handle_metal_fraction = 0.4;
 +handle_tilt_angle = 30;
++handle_base_raise = radius_mm/5;
  
  // lid_distance_from_pot = radius_mm/1.2;
  lid_distance_from_pot = radius_mm/2.8;
-@@ -1040,10 +1043,16 @@ module lidhandleshell (){
+@@ -1040,10 +1044,17 @@ module lidhandleshell (){
  
  module pothandleshell(x) {
    translate([0, x, 0])
-+  // line 1047 has been written and added by claude
++  // lines 1048 through 1049 have been written and added by claude
++  translate([0, 0, handle_base_raise])
 +  rotate([sign(x) * handle_tilt_angle, 0, 0])
    rotate_extrude(angle = 360) {
  
        translate([pot_handle_radius - pot_handle_thickness / 2, 0])
-+      // line 1052 and lines 1054 through 1055 have been written and added by claude
++      // line 1054 and lines 1056 through 1057 have been written and added by claude
 +      difference() {
        circle(d = pot_handle_thickness);
 +      circle(d = pot_handle_thickness * (1 - handle_metal_fraction));
@@ -29,16 +31,17 @@ index 769b1cb..5687f7c 100644
    }
  }
  
-@@ -1068,10 +1077,16 @@ module handle(A,V,ptype,radius){
+@@ -1068,10 +1079,17 @@ module handle(A,V,ptype,radius){
  
  module pothandleshell_erlenmeyer(x) {
    translate([0, x, 0])
-+  // line 1081 has been written and added by claude
++  // lines 1083 through 1084 have been written and added by claude
++  translate([0, -sign(x) * handle_base_raise * (outer_base_radius - outer_rim_radius) / height_cone, handle_base_raise])
 +  rotate([sign(x) * handle_tilt_angle, 0, 0])
    rotate_extrude(angle = 360) {
      
        translate([pot_handle_radius - pot_handle_thickness / 2, 0])
-+      // line 1086 and lines 1088 through 1089 have been written and added by claude
++      // line 1089 and lines 1091 through 1092 have been written and added by claude
 +      difference() {
        circle(d = pot_handle_thickness);
 +      circle(d = pot_handle_thickness * (1 - handle_metal_fraction));
