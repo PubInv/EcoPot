@@ -208,7 +208,7 @@ knob_scale_factor = 2;
 lid_wall_size = sqrt(lid_thickness);
 lid_scale_factor =  0.5;
 lid_height_factor = 1;
-slope = 67.5431;
+slope = 76.5043;//67.5431;
 
 lid_hook_height = radius_mm/6;
 lid_hook_gap_tolerance = radius_mm/14;
@@ -777,14 +777,18 @@ module potConeSeat(ri, ro, k = 0) {
     ]);
 }
 
-module coneLid(inner_rad, h) {
+module legacyConeLid(inner_rad, h) {
     ri = inner_rad;
     ro = inner_rad + wall_thickness;
     t = wall_thickness;
     f = conical_lid_scale_factor;
+    angle = atan(h/(ri*(1-f)));
     D = rim_cone_run * tan(rim_cone_angle);
     c = t * tan(rim_cone_angle);
     up = t / cos(rim_cone_angle);
+    H_outer = (f > 0) ? h : ro*tan(angle);
+    R_outer = (f > 0) ? ri*f+t : 0;
+    R_inner = ri*f;
     rotate_extrude(angle = 360, convexity = 4)
     polygon([
         [0, -D],
@@ -795,6 +799,58 @@ module coneLid(inner_rad, h) {
         [ri, up],
         [ri + (t - D - up) / tan(rim_cone_angle), t - D],
         [0, t - D]
+    ]);
+}
+
+//Lines 807 to 855 were created with support from ChatGPT
+
+module coneLid(inner_rad) {
+
+    ri = inner_rad;
+    ro = inner_rad + wall_thickness;
+    t = wall_thickness;
+
+    f = conical_lid_scale_factor;
+
+    // Pot-lid interface
+    D = rim_cone_run * tan(rim_cone_angle);
+    c = t * tan(rim_cone_angle);
+    up = t / cos(rim_cone_angle);
+
+    // Full parent cone heights
+    H_inner = ri * tan(slope);
+    H_outer = ro * tan(slope);
+
+    // Truncated cone height
+    h = H_inner * (1-f);
+
+    // Top radii
+    r_inner = ri * f;
+    r_outer = (f > 0) ? r_inner+t : 0;
+
+    // Outer and inner termination heights
+    h_outer = (f > 0) ? h : H_outer;
+    h_inner = h;
+
+    // Construct lid
+    rotate_extrude(angle=360, convexity=6)
+
+    polygon([
+        [0,-D],
+
+        [ri-rim_cone_run,-D],
+
+        [ro,c],
+
+        [r_outer,c+h_outer],
+
+        [r_inner,c+h_inner],
+
+        [ri,c],
+
+        [ri+(t-D-up)/tan(rim_cone_angle),t-D],
+
+        [0,t-D]
     ]);
 }
 
@@ -909,7 +965,7 @@ module conicalLidIvan(inner_rad,A,V_pot){
     // lines 906 through 909 have been written and added by claude
     if (rim_style == "cone" && ltype != "wavyLid")
     translate([0,0,lidPositionZ(A,V_pot)+distance])
-    coneLid(inner_rad, conical_lid_height);
+    coneLid(inner_rad);//coneLid(inner_rad, conical_lid_height);
     else
     translate([0,0,-rim_bead_radius/2]){
     union(){
